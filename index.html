@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ComputerHouz — Logo Animation Transition</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: radial-gradient(ellipse at center, #0b0f1a 0%, #04050a 60%, #000 100%);
+      overflow: hidden;
+      color: #fff;
+    }
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      will-change: transform, opacity, filter; 
+    }
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+    .logo-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: min(52vmin, 420px);
+      height: min(52vmin, 420px);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .logo {
+      width: 100%;
+      height: 100%;
+      max-width: 420px;
+      max-height: 420px;
+      object-fit: contain;
+      filter: drop-shadow(0 25px 60px rgba(0,0,0,0.7)) drop-shadow(0 0 24px rgba(0,170,255,0.9));
+      transform-origin: center center;
+      animation: introZoom 2s cubic-bezier(.22,.9,.36,1) both, subtlePulse 4s ease-in-out 2s infinite;
+    }
+    .glow {
+      position: absolute;
+      width: calc(100% + 80px);
+      height: calc(100% + 80px);
+      border-radius: 50%;
+      z-index: 1;
+      filter: blur(26px) saturate(120%);
+      opacity: 0.14;
+      background: radial-gradient(circle at 50% 40%, rgba(41,171,226,0.45), rgba(13,28,60,0.12) 45%, transparent 60%);
+      pointer-events: none;
+    }
+    @keyframes introZoom {
+      0%   { transform: scale(0.1) translateY(50px); opacity: 0; }
+      20%  { transform: scale(0.4) translateY(30px); opacity: 0.4; }
+      40%  { transform: scale(0.7) translateY(10px); opacity: 0.7; }
+      60%  { transform: scale(0.9) translateY(-10px); opacity: 0.9; }
+      80%  { transform: scale(1.05) translateY(5px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes subtlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0;
+    }
+    .fallback {
+      display: none;
+      position: absolute;
+      z-index: 2;
+      text-align: center;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+    }
+    .zoom-text {
+      font-size: 70px;
+      font-weight: 700;
+      background: linear-gradient(90deg, red, orange, yellow, green, blue, indigo, violet, red);
+      background-size: 800%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textZoomOut 2s cubic-bezier(.25,.1,.25,1) both, rainbowFlow 300s linear infinite;
+    }
+    @keyframes rainbowFlow {
+      0% { background-position: 0% 0%; }
+      100% { background-position: -800% 0%; }
+    }
+    @keyframes textZoomOut {
+      0% { transform: scale(2); opacity: 0; letter-spacing: 8px; }
+      50% { transform: scale(1.2); opacity: 1; letter-spacing: 2px; }
+      100% { transform: scale(1); opacity: 1; letter-spacing: 1px; }
+    }
+    @keyframes slowExplosion {
+      0%   { opacity: 1; transform: scale(1); filter: blur(0); }
+      100% { opacity: 0; transform: scale(1.5) rotate(5deg); filter: blur(20px); }
+    }
+    .final-screen {
+      position: fixed;
+      inset: 0;
+      background-color: #050505;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+      color: #fff; 
+    }
+    .welcome-text {
+      color: #8CC63F;
+      font-size: min(5vw, 48px);
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5), 
+                   4px 4px 6px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transform: scale(0.8);
+      will-change: transform, opacity;
+      cursor: pointer;
+    }
+    @keyframes fadeInScale {
+      0%   { opacity: 0; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes fadeOutRight {
+      0%   { opacity: 1; transform: translateX(0); }
+      100% { opacity: 0; transform: translateX(100px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" role="presentation">
+    <canvas id="particle-canvas" aria-hidden="true"></canvas>
+    <div class="logo-wrap" aria-hidden="false">
+      <div class="glow" aria-hidden="true"></div>
+      <img class="logo" src="computerhouz_logo.png" alt="ComputerHouz logo" onerror="showFallback()">
+      <div id="fallback" class="fallback zoom-text">COMPUTERHOUZ</div>
+      <span class="sr-only">ComputerHouz logo — animated. Press Enter or click to continue.</span>
+    </div>
+  </div>
+
+  <div id="final-screen" class="final-screen">
+    <p class="welcome-text">WELCOME TO MY HOMEPAGE</p>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('particle-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = canvas.width = innerWidth;
+      let h = canvas.height = innerHeight;
+      const DPR = Math.max(1, window.devicePixelRatio || 1);
+      canvas.width = w * DPR;
+      canvas.height = h * DPR;
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+      const PARTICLE_COUNT = Math.round((w * h) / 10000); 
+      const particles = [];
+      function rand(min, max) { return Math.random() * (max - min) + min; }
+      function createParticle() {
+        return { x: rand(0, w), y: rand(0, h), size: rand(0.5, 2.5), speed: rand(0.05, 0.25), angle: rand(0, Math.PI * 2), alpha: 1, drift: rand(-0.12, 0.12) };
+      }
+      for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(createParticle());
+
+      function resize() {
+        w = innerWidth; h = innerHeight;
+        canvas.width = w * DPR; canvas.height = h * DPR;
+        canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+
+      let mx = 0.5, my = 0.5;
+      window.addEventListener('mousemove', e => { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; });
+
+      function draw() {
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        const logoWrap = document.querySelector('.logo-wrap');
+        const rect = logoWrap.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        for (let p of particles) {
+          const dx = centerX - p.x;
+          const dy = centerY - p.y;
+          const attraction = 0.0005;
+          p.x += dx * attraction + Math.cos(p.angle) * p.speed + (mx - 0.5) * p.drift;
+          p.y += dy * attraction + Math.sin(p.angle) * p.speed + (my - 0.5) * p.drift * 0.6;
+          if (p.x < -10) p.x = innerWidth + 10;
+          if (p.x > innerWidth + 10) p.x = -10;
+          if (p.y < -10) p.y = innerHeight + 10;
+          if (p.y > innerHeight + 10) p.y = -10;
+          const twinkle = Math.sin((Date.now() + (p.x + p.y) * 10) / (2000 / p.size));
+          ctx.beginPath();
+          const alpha = Math.min(1, Math.max(0.02, p.alpha + twinkle * 0.15));
+          ctx.globalAlpha = alpha;
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 6);
+          grad.addColorStop(0, 'rgba(255, 255, 255,' + alpha + ')');
+          grad.addColorStop(0.6, 'rgba(140, 180, 255,' + (alpha * 0.22) + ')');
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grad;
+          ctx.arc(p.x, p.y, p.size * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      }
+      resize();
+      draw();
+      window.addEventListener('orientationchange', () => setTimeout(() => location.reload(), 300));
+    })();
+
+    function showFallback() {
+      document.querySelector('.logo').style.display = 'none';
+      document.getElementById('fallback').style.display = 'block';
+    }
+
+    function startTransition() {
+      const stage = document.querySelector('.stage');
+      const finalScreen = document.getElementById('final-screen');
+      const welcomeText = document.querySelector('.welcome-text');
+      if (stage.dataset.transitioning) return;
+      stage.dataset.transitioning = 'true';
+
+      stage.style.animation = 'slowExplosion 1.0s ease-out forwards';
+      stage.style.pointerEvents = 'none';
+
+      setTimeout(() => {
+        finalScreen.style.opacity = 1;
+        finalScreen.style.pointerEvents = 'auto';
+        setTimeout(() => {
+          welcomeText.style.animation = 'fadeInScale 1s ease-out forwards';
+          // Fade out to right
+          setTimeout(() => {
+            welcomeText.style.animation = 'fadeOutRight 1s ease-out forwards';
+          }, 2500);
+          // Redirect to COMPUTERHOUZ page after fade-out completes
+          setTimeout(() => {
+            window.location.href = "https://danieljeyakumar.github.io/COMPUTERHOUZ/index.html";
+          }, 3500); // Matches fade-out duration
+        }, 500);
+      }, 500);
+    }
+
+    document.addEventListener('keypress', (e) => { if (e.key === 'Enter') startTransition(); });
+    document.querySelector('.logo-wrap').addEventListener('click', () => { startTransition(); });
+  </script>
+</body>
+</html>
